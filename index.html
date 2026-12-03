@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El circuito de la UNIAJC · Historia de la Institución Universitaria Antonio José Camacho (1895–2026)</title>
+<meta name="description" content="Recorrido interactivo por la historia de la Institución Universitaria Antonio José Camacho (UNIAJC), de Cali, de 1895 a 2026: 35 paradas en un circuito.">
+<meta name="theme-color" content="#F2B705">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F5FBF'/%3E%3Cpath d='M5 21h7l4-10h11' fill='none' stroke='%23F2B705' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='5' cy='21' r='3' fill='%23fff'/%3E%3Ccircle cx='27' cy='11' r='3' fill='%23D42E3F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<script>
+  // Aplica el tema guardado antes de pintar para evitar parpadeo.
+  try { var t = localStorage.getItem('uniajc-tema'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <button class="brand" id="btnHome" type="button" aria-label="Volver a la pantalla de inicio">
+    <svg class="brand-chip" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7"/><path d="M6 21h6l4-10h10"/><circle cx="6" cy="21" r="2.6"/><circle cx="26" cy="11" r="2.6"/></svg>
+    <span class="brand-txt"><b>UNIAJC</b><span>1895 — 2026</span></span>
+  </button>
+  <div class="tools">
+    <button class="tool" id="btnTour" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-play"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-pause"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      <span class="tool-lbl" id="tourLbl">Recorrido guiado</span>
+    </button>
+    <button class="tool" id="btnCredits" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z M14 4v5h5 M8 13h8 M8 17h6"/></svg>
+      <span class="tool-lbl">Créditos</span>
+    </button>
+    <button class="tool icon-only" id="btnTheme" type="button" aria-label="Cambiar a modo oscuro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fill"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="stage" id="stage" aria-label="Circuito de la historia: arrastra o usa la rueda para moverte">
+  <div class="layer layer-zones" id="layerZones" aria-hidden="true"></div>
+  <div class="layer layer-bg" id="layerBg" aria-hidden="true"></div>
+  <div class="layer layer-world" id="layerWorld">
+    <svg class="circuit" id="circuit" aria-hidden="true" focusable="false"></svg>
+    <ol class="nodes" id="nodes" aria-label="Hitos de la historia, en orden cronológico"></ol>
+  </div>
+  <p class="hint" id="hint" hidden>
+    <span class="hint-desk">Arrastra o usa la rueda para recorrer · Haz clic en una foto</span>
+    <span class="hint-touch">Desliza para recorrer · Toca una foto</span>
+  </p>
+</main>
+
+<nav class="progress" id="progress" aria-label="Épocas y progreso">
+  <ol class="eras" id="eraBar"></ol>
+  <div class="mini" id="minimap" role="img" aria-label="Minimapa del circuito"></div>
+</nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="flyer" id="flyer" hidden aria-hidden="true"></div>
+
+<section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
+  <div class="p-grab" aria-hidden="true"></div>
+  <div class="p-timer" id="pTimer" aria-hidden="true"><i></i></div>
+  <button class="p-tour" id="pTour" type="button" hidden>❚❚ Pausar</button>
+  <button class="p-close" id="pClose" type="button" aria-label="Cerrar (Esc)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="p-body">
+    <p class="p-era" id="pEra"></p>
+    <p class="p-date"><span id="pDate"></span></p>
+    <h2 class="p-title" id="pTitle" tabindex="-1"></h2>
+    <p class="p-text" id="pText"></p>
+    <p class="p-note" id="pNote" hidden></p>
+    <dl class="p-src">
+      <div><dt>Fuente</dt><dd id="pSrc"></dd></div>
+      <div><dt>Foto</dt><dd id="pPhoto"></dd></div>
+    </dl>
+  </div>
+  <div class="p-nav">
+    <button class="btn-nav" id="pPrev" type="button"><span aria-hidden="true">←</span> Anterior</button>
+    <span class="p-count" id="pCount"></span>
+    <button class="btn-nav primary" id="pNext" type="button">Siguiente <span aria-hidden="true">→</span></button>
+  </div>
+</section>
+
+<div class="sweep" id="sweep" aria-hidden="true"><div class="sweep-in"><span class="sweep-n" id="sweepN"></span><span class="sweep-t" id="sweepT"></span><span class="sweep-r" id="sweepR"></span></div></div>
+
+<section class="intro" id="intro" aria-labelledby="introTitle">
+  <svg class="intro-art" id="introArt" aria-hidden="true" focusable="false" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"></svg>
+  <div class="intro-inner">
+    <p class="kicker">Institución Universitaria Antonio José Camacho · Cali, Colombia</p>
+    <h1 id="introTitle">El circuito de la <span>UNIAJC</span></h1>
+    <p class="lead">Nació de la electrónica. Sigue la corriente, parada por parada, de 1895 a 2026: 35 momentos en cinco épocas.</p>
+    <div class="intro-btns">
+      <button class="btn primary" id="btnStart" type="button">Comenzar recorrido <span aria-hidden="true">→</span></button>
+      <button class="btn" id="btnFree" type="button">Explorar libremente</button>
+    </div>
+    <ul class="intro-eras" id="introEras" aria-label="Las cinco épocas"></ul>
+  </div>
+</section>
+
+<section class="final" id="final" role="dialog" aria-modal="true" aria-labelledby="fTitle" hidden>
+  <div class="final-inner">
+    <p class="kicker" id="fKicker">Fin del recorrido</p>
+    <h2 id="fTitle" tabindex="-1">131 años en un circuito</h2>
+    <p class="lead" id="fLead"></p>
+    <ol class="f-eras" id="fEras"></ol>
+    <div class="f-note"><p id="fNote"></p></div>
+    <div class="f-cols">
+      <section>
+        <h3>Fuentes</h3>
+        <ul id="fSources"></ul>
+      </section>
+      <section>
+        <h3>Créditos</h3>
+        <ul>
+          <li>Fotografías históricas: libro «45 años construyendo universidad con calidad, excelencia y compromiso social» (UNIAJC, 2013). Según la página de créditos del libro, las fotografías son de Armando Rojas y del archivo de la UNIAJC. Cada foto indica su página.</li>
+          <li>Cuando un hito no tiene foto se muestra un marcador gráfico con el color de su época.</li>
+          <li>Tipografías: Bricolage Grotesque y Source Serif 4 (Google Fonts).</li>
+          <li>Sitio sin fines comerciales, con propósito educativo.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="intro-btns">
+      <button class="btn primary" id="btnRestart" type="button">Volver a empezar</button>
+      <button class="btn" id="btnKeep" type="button">Seguir explorando</button>
+    </div>
+  </div>
+</section>
+
+<div class="sr-only" id="live" aria-live="polite"></div>
+
+<noscript><p class="noscript">Este recorrido necesita JavaScript. Actívalo para ver la historia de la UNIAJC.</p></noscript>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
